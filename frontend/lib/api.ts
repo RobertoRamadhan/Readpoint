@@ -91,7 +91,7 @@ async function uploadFormData(
     const response = await fetch(`${API_URL}${endpoint}`, {
       method,
       headers: { ...authHeaders(), Accept: 'application/json' },
-      // NO credentials:'include' â€” avoids CORS wildcard conflict
+      // NO credentials:'include' to avoid CORS wildcard conflicts
       body: data,
       signal: controller.signal,
     });
@@ -109,7 +109,7 @@ async function uploadFormData(
     return result;
   } catch (e: any) {
     clearTimeout(timer);
-    if (e.name === 'AbortError') throw new Error('Upload timeout â€” file terlalu besar atau koneksi lambat');
+    if (e.name === 'AbortError') throw new Error('Upload timeout: file terlalu besar atau koneksi lambat');
     throw e;
   }
 }

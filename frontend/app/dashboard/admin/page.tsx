@@ -443,7 +443,19 @@ function BookCard({ book, onEdit, onDelete, onImport }: { book: Ebook; onEdit: (
   // Prioritaskan URL storage dari backend (cover_image_url), fallback ke path lama
   const cover = normalizeFileUrl(book.cover_image_url || book.cover_url || book.cover_image);
   const pdf   = normalizeFileUrl(book.pdf_file_url   || book.pdf_url   || book.pdf_file);
-  return <article className={styles.itemCard}><div><div className={styles.cover}>{cover ? <img src={cover} alt={book.title} /> : <div className={styles.coverFallback}>ðŸ“š</div>}</div>{pdf && <a className={styles.smallButton} href={pdf} target="_blank" rel="noreferrer">PDF</a>}</div><div className={styles.cardBody}><div className={styles.cardTop}><div className="min-w-0"><h3 className={styles.itemTitle}>{book.title}</h3><p className={styles.itemMeta}>{book.author || '-'}</p></div><Status value={book.is_active} /></div><p className={styles.itemMeta}>{fmt(book.pages)} halaman</p><p className={styles.itemMeta}>ðŸ·ï¸ {book.category || '-'}</p><p className={styles.itemMeta}>â­ {fmt(book.poin_per_halaman)} poin/halaman</p><div className={styles.cardActions}><button className={styles.editButton} onClick={onImport}><FileText size={13} />Impor Soal Word</button><button className={styles.editButton} onClick={onEdit}>Edit</button><button className={styles.dangerButton} onClick={onDelete}><Trash2 size={13} />Hapus</button></div></div></article>;
+  return <article className={styles.itemCard}>
+    <div>
+      <div className={styles.cover}>{cover ? <img src={cover} alt={book.title} /> : <div className={styles.coverFallback}><BookOpen size={32} /></div>}</div>
+      {pdf && <a className={styles.smallButton} href={pdf} target="_blank" rel="noreferrer">PDF</a>}
+    </div>
+    <div className={styles.cardBody}>
+      <div className={styles.cardTop}><div className="min-w-0"><h3 className={styles.itemTitle}>{book.title}</h3><p className={styles.itemMeta}>{book.author || '-'}</p></div><Status value={book.is_active} /></div>
+      <p className={styles.itemMeta}>{fmt(book.pages)} halaman</p>
+      <p className={styles.itemMeta}>Kategori: {book.category || '-'}</p>
+      <p className={styles.itemMeta}>Poin: {fmt(book.poin_per_halaman)} poin/halaman</p>
+      <div className={styles.cardActions}><button className={styles.editButton} onClick={onImport}><FileText size={13} />Impor Soal Word</button><button className={styles.editButton} onClick={onEdit}>Edit</button><button className={styles.dangerButton} onClick={onDelete}><Trash2 size={13} />Hapus</button></div>
+    </div>
+  </article>;
 }
 
 function WordQuizImport({ ebook, onClose, onSaved }: { ebook: Ebook; onClose: () => void; onSaved: () => Promise<void> }) {
@@ -593,7 +605,15 @@ function RewardsTab() {
 
 function RewardCard({ reward, onEdit, onDelete }: { reward: Reward; onEdit: () => void; onDelete: () => void }) {
   const image = normalizeFileUrl(reward.image_url || reward.image);
-  return <article className={styles.itemCard}><div className={styles.cover}>{image ? <img src={image} alt={reward.name} /> : <div className={styles.coverFallback}>{reward.icon || 'ðŸŽ'}</div>}</div><div className={styles.cardBody}><div className={styles.cardTop}><div className="min-w-0"><h3 className={styles.itemTitle}>{reward.name}</h3><p className={styles.itemDescription}>{reward.description || '-'}</p></div><Status value={reward.is_active} /></div><p className={styles.itemMeta}>{fmt(reward.points_required)} poin</p><p className={styles.itemMeta}>{fmt(reward.stock)} tersedia</p><div className={styles.cardActions}><button className={styles.editButton} onClick={onEdit}>Edit</button><button className={styles.dangerButton} onClick={onDelete}><Trash2 size={13} />Hapus</button></div></div></article>;
+  return <article className={styles.itemCard}>
+    <div className={styles.cover}>{image ? <img src={image} alt={reward.name} /> : <div className={styles.coverFallback}>{reward.icon || <Gift size={32} />}</div>}</div>
+    <div className={styles.cardBody}>
+      <div className={styles.cardTop}><div className="min-w-0"><h3 className={styles.itemTitle}>{reward.name}</h3><p className={styles.itemDescription}>{reward.description || '-'}</p></div><Status value={reward.is_active} /></div>
+      <p className={styles.itemMeta}>{fmt(reward.points_required)} poin</p>
+      <p className={styles.itemMeta}>{fmt(reward.stock)} tersedia</p>
+      <div className={styles.cardActions}><button className={styles.editButton} onClick={onEdit}>Edit</button><button className={styles.dangerButton} onClick={onDelete}><Trash2 size={13} />Hapus</button></div>
+    </div>
+  </article>;
 }
 
 function RewardForm({ editing, onClose, onSaved }: { editing: Reward | null; onClose: () => void; onSaved: () => Promise<void> }) {
@@ -1089,8 +1109,8 @@ function HistoriTab() {
       {summary && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
           {[
-            { label: 'Pengguna Baru', value: fmt(summary.new_users), sub: `${fmt(summary.new_siswa)} siswa Â· ${fmt(summary.new_guru)} guru` },
-            { label: 'Poin Diberikan', value: fmt(summary.total_points_awarded), sub: `âˆ’${fmt(summary.total_points_used)} dipakai` },
+            { label: 'Pengguna Baru', value: fmt(summary.new_users), sub: `${fmt(summary.new_siswa)} siswa | ${fmt(summary.new_guru)} guru` },
+            { label: 'Poin Diberikan', value: fmt(summary.total_points_awarded), sub: `-${fmt(summary.total_points_used)} dipakai` },
             { label: 'Reward Ditukar', value: fmt(summary.total_redemptions), sub: 'klaim reward' },
             { label: 'Sesi Membaca', value: fmt(summary.reading_sessions), sub: `${fmt(summary.completed_readings)} selesai` },
           ].map((s) => (
@@ -1156,7 +1176,7 @@ function HistoriTab() {
                     <div key={pt.id} className={styles.leaderItem}>
                       <div className="min-w-0 flex-1">
                         <p className={styles.leaderName}>{pt.description}</p>
-                        <p className={styles.leaderEmail}>{pt.user?.name} Â· {pt.user?.email}</p>
+                        <p className={styles.leaderEmail}>{pt.user?.name} | {pt.user?.email}</p>
                         <p className={styles.mutedText}>{new Date(pt.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
                       </div>
                       <span className={`shrink-0 text-base font-black ${pt.points > 0 ? 'text-emerald-700' : 'text-red-600'}`}>
@@ -1181,7 +1201,7 @@ function HistoriTab() {
                           <tr key={r.id}>
                             <td>{r.user?.name || '-'}</td>
                             <td>{r.reward?.name || '-'}</td>
-                            <td className="font-black text-red-600">âˆ’{fmt(r.points_used)}</td>
+                            <td className="font-black text-red-600">-{fmt(r.points_used)}</td>
                             <td><code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{r.claim_code}</code></td>
                             <td><span className={`rounded-full px-2 py-0.5 text-[11px] font-black ${statusCls}`}>{r.status}</span></td>
                             <td>{new Date(r.created_at).toLocaleDateString('id-ID')}</td>
@@ -1209,7 +1229,7 @@ function HistoriTab() {
                       <div key={ra.id} className={styles.leaderItem}>
                         <div className="min-w-0 flex-1">
                           <p className={styles.leaderName}>{ra.ebook?.title || 'E-Book'}</p>
-                          <p className={styles.leaderEmail}>{ra.user?.name} Â· {ra.user?.email}</p>
+                          <p className={styles.leaderEmail}>{ra.user?.name} | {ra.user?.email}</p>
                           <p className={styles.mutedText}>{new Date(ra.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                         </div>
                         <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-black ${statusCls[ra.status] ?? 'bg-slate-100 text-slate-600'}`}>{ra.status}</span>
