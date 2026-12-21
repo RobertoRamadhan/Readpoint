@@ -1813,3 +1813,69 @@
     width: min(720px, calc(100% - 48px));
   }
 }
+
+/* Final mobile and reading-comfort refinement */
+@media (max-width: 767px) {
+  .header {
+    padding-top: 10px;
+  }
+
+  .headerInner {
+    gap: 8px;
+  }
+
+  .headerAvatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+
+  .searchBar {
+    min-height: 42px;
+  }
+
+  .statsSectionHead {
+    align-items: flex-start;
+  }
+
+  .continueCardInner {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .continueCover {
+    border-radius: 8px;
+  }
+
+  .continueBtn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .panelHead {
+    margin-bottom: 14px;
+  }
+
+  .booksGrid {
+    gap: 12px 10px;
+  }
+
+  .bookCover {
+    border-radius: 9px;
+  }
+}
+
+@media (max-width: 380px) {
+  .continueCardInner {
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .continueTitle {
+    font-size: 15px;
+  }
+
+  .statsSectionTitle {
+    font-size: 19px;
+  }
+}

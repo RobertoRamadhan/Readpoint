@@ -1893,3 +1893,218 @@
   border-color: #50785e !important;
   box-shadow: 0 0 0 3px rgba(36, 84, 61, 0.12) !important;
 }
+
+/* Professional editorial-operations visual system */
+.page {
+  background:
+    linear-gradient(180deg, rgba(251, 250, 246, 0.94) 0, rgba(247, 245, 237, 0.98) 180px),
+    #f7f5ed;
+}
+
+.content {
+  background: transparent;
+}
+
+.stack {
+  max-width: 1180px;
+  gap: 22px;
+}
+
+.hero {
+  min-height: 220px;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: center;
+  border: 1px solid #335c43;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 92% 14%, rgba(232, 215, 161, 0.12), transparent 22%),
+    linear-gradient(135deg, #173c2c 0%, #24543d 72%, #315f49 100%);
+  box-shadow: 0 16px 38px rgba(32, 42, 35, 0.12);
+}
+
+.heroTitle {
+  max-width: 620px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 34px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.045em !important;
+  line-height: 1.08 !important;
+}
+
+.heroText {
+  max-width: 590px;
+  color: #dfe7dc !important;
+  line-height: 1.7 !important;
+}
+
+.heroPanel {
+  border-radius: 12px;
+  background: rgba(251, 250, 246, 0.09);
+}
+
+.badge {
+  border-radius: 6px;
+  letter-spacing: 0.14em;
+}
+
+.metricGrid {
+  gap: 12px;
+}
+
+.metricCard {
+  min-height: 132px;
+  border-radius: 14px;
+  box-shadow: 0 5px 16px rgba(32, 42, 35, 0.055);
+}
+
+.metricValue {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 31px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.035em !important;
+}
+
+.metricLabel,
+.todayCard p:first-child,
+.panelEyebrow,
+.sectionEyebrow {
+  letter-spacing: 0.12em !important;
+}
+
+.panel,
+.priorityCard,
+.sectionHeader,
+.managementShell,
+.profileCard,
+.metricCard,
+.tableWrap,
+.formBox,
+.leaderItem,
+.todayCard,
+.itemCard,
+.infoCard {
+  border-radius: 14px;
+}
+
+.panel,
+.priorityCard,
+.sectionHeader,
+.managementShell,
+.profileCard,
+.metricCard {
+  background: rgba(251, 250, 246, 0.96);
+  border-color: #dedfd3;
+  box-shadow: 0 5px 18px rgba(32, 42, 35, 0.052);
+}
+
+.panelTitle,
+.sectionTitle,
+.priorityCard h3,
+.leaderName,
+.metricValue {
+  letter-spacing: -0.025em !important;
+}
+
+.sectionHeader {
+  border-bottom: 1px solid #e4e5d9;
+  background: rgba(251, 250, 246, 0.88);
+}
+
+.tableWrap {
+  border-color: #dedfd3;
+  background: #fbfaf6;
+}
+
+.table th {
+  height: 48px;
+  border-bottom: 1px solid #d7dacd;
+  background: #f1efe6;
+  color: #59665c;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.table td {
+  border-bottom-color: #e8e8de;
+}
+
+.table tbody tr:nth-child(even) td {
+  background: rgba(247, 245, 237, 0.45);
+}
+
+.table tbody tr:hover td {
+  background: #edf2e9;
+}
+
+.input,
+.select,
+.textarea,
+.searchInput,
+.page input,
+.page select,
+.page textarea {
+  border-radius: 9px !important;
+  border-color: #d6dacd !important;
+  background: #fffefa !important;
+}
+
+.primaryButton,
+.secondaryButton,
+.dangerButton,
+.editButton,
+.smallButton {
+  min-height: 42px;
+  border-radius: 9px;
+}
+
+.primaryButton {
+  background: #24543d;
+  box-shadow: 0 6px 14px rgba(36, 84, 61, 0.12);
+}
+
+.primaryButton:hover {
+  background: #173c2c;
+  box-shadow: 0 8px 18px rgba(36, 84, 61, 0.16);
+}
+
+.statusBadge {
+  border: 1px solid #dedfd3;
+  border-radius: 6px;
+  background: #edf2e9;
+  color: #24543d;
+}
+
+.page :global(button:focus-visible),
+.page :global(a:focus-visible),
+.page :global(input:focus-visible),
+.page :global(select:focus-visible),
+.page :global(textarea:focus-visible) {
+  outline: 3px solid rgba(156, 137, 84, 0.42) !important;
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .hero {
+    min-height: 0;
+  }
+
+  .heroTitle {
+    font-size: 27px !important;
+  }
+
+  .metricCard {
+    min-height: 118px;
+  }
+
+  .sectionHeader,
+  .panel,
+  .managementShell,
+  .profileCard {
+    border-radius: 12px;
+  }
+
+  .tableWrap {
+    border-radius: 10px;
+  }
+}

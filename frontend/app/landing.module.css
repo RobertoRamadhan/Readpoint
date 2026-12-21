@@ -724,3 +724,68 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Professional publishing-style refinement */
+.header {
+  background: rgba(251, 250, 246, 0.96);
+  backdrop-filter: blur(14px);
+}
+
+.brandMark,
+.page .registerLink,
+.page .heroPrimary {
+  border-radius: 8px;
+}
+
+.hero h1,
+.journeyIntro h2,
+.rolesIntro h2,
+.callout h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -0.055em;
+}
+
+.heroVisual {
+  overflow: hidden;
+  border: 1px solid rgba(32, 42, 35, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 20px 46px rgba(32, 42, 35, 0.12);
+}
+
+.heroVisual::before {
+  display: none;
+}
+
+.visualNote {
+  right: 18px;
+  bottom: 18px;
+  border-radius: 8px;
+  background: rgba(23, 60, 44, 0.94);
+  backdrop-filter: blur(10px);
+}
+
+.visualCaption {
+  right: 18px;
+  bottom: 7px;
+}
+
+.journey,
+.rolesSection {
+  border-color: #d9dccd;
+}
+
+.step,
+.role {
+  border-color: #d9dccd;
+}
+
+.callout {
+  background:
+    radial-gradient(circle at 92% 20%, rgba(232, 215, 161, 0.12), transparent 18rem),
+    #173c2c;
+}
+
+.page a:focus-visible {
+  outline: 3px solid rgba(156, 137, 84, 0.52);
+  outline-offset: 4px;
+}

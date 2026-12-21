@@ -594,3 +594,67 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Professional library sign-in refinement */
+.page {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(232, 215, 161, 0.12), transparent 30rem),
+    linear-gradient(135deg, #efeee6 0%, #f7f5ed 100%);
+}
+
+.frame {
+  border-radius: 16px;
+  border-color: rgba(32, 42, 35, 0.16);
+  box-shadow: 0 24px 70px rgba(32, 42, 35, 0.14), 0 3px 10px rgba(32, 42, 35, 0.05);
+}
+
+.storyPanel {
+  background: #173c2c;
+}
+
+.brandMark,
+.pathIcon {
+  border-radius: 10px;
+}
+
+.storyCopy h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -0.06em;
+}
+
+.formPanel {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(232, 224, 192, 0.24), transparent 34%),
+    #fbfaf6;
+}
+
+.formContent h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -0.055em;
+}
+
+.field input,
+.field .authInput {
+  min-height: 50px;
+  border-radius: 9px !important;
+  border-color: #d6dacd !important;
+  background: #fffefa !important;
+}
+
+.submitButton {
+  border-radius: 9px;
+  background: #24543d;
+  box-shadow: 0 8px 18px rgba(36, 84, 61, 0.12);
+}
+
+.submitButton:hover:not(:disabled) {
+  background: #173c2c;
+}
+
+.brand:focus-visible,
+.homeLink:focus-visible,
+.registerPrompt a:focus-visible,
+.submitButton:focus-visible {
+  outline: 3px solid rgba(156, 137, 84, 0.55);
+  outline-offset: 3px;
+}
