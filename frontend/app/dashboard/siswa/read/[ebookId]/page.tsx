@@ -2,6 +2,18 @@
 
 import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  ArrowLeft,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  HelpCircle,
+  LogOut,
+  Minus,
+  Plus,
+  RotateCcw,
+} from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { normalizeFileUrl } from '@/lib/file-url';
@@ -238,49 +250,110 @@ export default function ReadEbookPage({ params }: { params: Promise<{ ebookId: s
   }
 
   return (
-    <div className="siswa-reader-page flex h-screen min-h-screen flex-col overflow-hidden bg-slate-100 text-slate-900">
-      <style>{`.pdf-viewer-container::-webkit-scrollbar{display:none}.pdf-viewer-container{-ms-overflow-style:none;scrollbar-width:none}`}</style>
+    <div className="siswa-reader-page flex h-screen min-h-screen flex-col overflow-hidden bg-[#dfe4df] text-[#202a23]">
+      <style>{`
+        .pdf-viewer-container::-webkit-scrollbar{width:10px;height:10px}
+        .pdf-viewer-container::-webkit-scrollbar-track{background:#dfe4df}
+        .pdf-viewer-container::-webkit-scrollbar-thumb{background:#aeb9b1;border-radius:999px}
+      `}</style>
 
-      <header className="shrink-0 border-b border-slate-200 bg-white shadow-sm">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-4 lg:px-8">
-          <button onClick={() => router.push('/dashboard/siswa')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 font-black text-slate-700 hover:bg-slate-100 lg:w-auto lg:px-4">←<span className="ml-2 hidden lg:inline">Kembali</span></button>
+      <header className="shrink-0 border-b border-[#dedfd3] bg-[#fbfaf6]/95 shadow-[0_4px_18px_rgba(32,42,35,.06)] backdrop-blur-xl">
+        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-3 px-3 sm:px-5 lg:px-8">
+          <button
+            type="button"
+            onClick={() => router.push('/dashboard/siswa')}
+            className="flex h-11 shrink-0 items-center gap-2 rounded-xl border border-[#d9ddd2] bg-white px-3 text-sm font-bold text-[#405148] transition hover:border-[#24543d] hover:text-[#24543d]"
+          >
+            <ArrowLeft size={17} aria-hidden="true" />
+            <span className="hidden sm:inline">Ruang Baca</span>
+          </button>
+
           <div className="min-w-0 flex-1 text-center">
-            <h1 className="truncate text-xl font-black text-slate-950 sm:text-2xl lg:text-3xl">{ebook.title}</h1>
-            <p className="truncate text-xs font-semibold text-slate-500 sm:text-sm">{ebook.author}</p>
+            <p className="mb-0.5 hidden text-[9px] font-black uppercase tracking-[0.18em] text-[#8a927f] sm:block">Sedang membaca</p>
+            <h1 className="truncate text-sm font-black text-[#202a23] sm:text-base">{ebook.title}</h1>
+            <p className="mt-0.5 truncate text-[11px] font-semibold text-[#687168] sm:text-xs">{ebook.author}</p>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button onClick={() => router.push(`/dashboard/siswa/quiz/${ebookId}`)} className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-lg font-black text-red-500 hover:bg-emerald-100" aria-label="Kuis">?</button>
-            <button onClick={handleLogout} className="flex h-11 w-11 items-center justify-center rounded-2xl bg-red-50 text-lg font-black text-red-500 hover:bg-red-100" aria-label="Logout">↪</button>
-            <button onClick={completeReading} className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-600 text-lg font-black text-white hover:bg-emerald-700" aria-label="Selesai">✓</button>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => router.push(`/dashboard/siswa/quiz/${ebookId}`)}
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#d9ddd2] bg-white text-[#24543d] transition hover:bg-[#edf2e9]"
+              aria-label="Buka kuis"
+              title="Kuis"
+            >
+              <HelpCircle size={18} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="hidden h-11 w-11 items-center justify-center rounded-xl border border-[#d9ddd2] bg-white text-[#687168] transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:flex"
+              aria-label="Keluar"
+              title="Keluar"
+            >
+              <LogOut size={17} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={completeReading}
+              className="flex h-11 items-center gap-2 rounded-xl bg-[#24543d] px-3 text-xs font-black text-white shadow-sm transition hover:bg-[#173c2c] sm:px-4"
+              aria-label="Selesai membaca"
+            >
+              <Check size={16} aria-hidden="true" />
+              <span className="hidden md:inline">Selesai</span>
+            </button>
           </div>
         </div>
       </header>
 
-      <section className="shrink-0 border-b border-slate-200 bg-white px-3 py-1.5 sm:px-4">
-        <div className="mx-auto max-w-7xl">
-          {progressError && <p role="status" className="mb-1 text-center text-xs font-semibold text-amber-700">{progressError}</p>}
+      <section className="shrink-0 border-b border-[#dedfd3] bg-[#fbfaf6] px-3 py-2 sm:px-5">
+        <div className="mx-auto max-w-[1440px]">
+          {progressError && (
+            <p role="status" className="mb-1.5 text-center text-[11px] font-bold text-[#9c8954]">
+              {progressError}
+            </p>
+          )}
           <div className="flex items-center gap-3">
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-emerald-600 transition-all duration-500" style={{ width: `${Math.max(readingProgress, 2)}%` }} /></div>
-            <span className="w-12 text-right text-xs font-black text-emerald-700">{readingProgress}%</span>
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e2e5dc]">
+              <div
+                className="h-full rounded-full bg-[#24543d] transition-all duration-500"
+                style={{ width: `${Math.max(readingProgress, 2)}%` }}
+              />
+            </div>
+            <span className="w-12 text-right text-xs font-black text-[#24543d]">{readingProgress}%</span>
           </div>
-          <div className="mt-1 flex items-center justify-between text-[11px] font-semibold text-slate-500 sm:text-xs"><span>Waktu: {formatTime(readingTime)}</span><span>Halaman {currentPage}/{pdfTotalPages || ebook.pages || 10}</span></div>
+          <div className="mt-1.5 flex items-center justify-between text-[10px] font-bold text-[#687168] sm:text-[11px]">
+            <span className="inline-flex items-center gap-1.5">
+              <Clock3 size={12} aria-hidden="true" />
+              {formatTime(readingTime)}
+            </span>
+            <span>Halaman {currentPage}/{pdfTotalPages || ebook.pages || 10}</span>
+          </div>
         </div>
       </section>
 
       {!isMobile && (
-        <section className="shrink-0 border-b border-slate-200 bg-white px-4 py-1.5">
-          <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 overflow-x-auto">
-            <button onClick={() => { setFitWidth(false); setZoom(Math.max(50, zoom - 10)); }} className="shrink-0 rounded-xl bg-slate-100 px-3 py-2 text-xs font-black text-slate-700 hover:bg-slate-200 lg:px-4">− Perkecil</button>
-            <span className="shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-black text-slate-700">{fitWidth ? 'Fit' : `${zoom}%`}</span>
-            <button onClick={() => { setFitWidth(false); setZoom(Math.min(300, zoom + 10)); }} className="shrink-0 rounded-xl bg-slate-100 px-3 py-2 text-xs font-black text-slate-700 hover:bg-slate-200 lg:px-4">+ Perbesar</button>
-            <button onClick={() => { setFitWidth(false); setZoom(100); }} className="shrink-0 rounded-xl bg-slate-100 px-3 py-2 text-xs font-black text-slate-700 hover:bg-slate-200 lg:px-4">Reset</button>
-            <button onClick={() => setFitWidth(!fitWidth)} className="shrink-0 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700 hover:bg-emerald-100 lg:px-4">Fit Width</button>
+        <section className="shrink-0 border-b border-[#dedfd3] bg-[#f7f5ed] px-4 py-2">
+          <div className="mx-auto flex max-w-[1440px] items-center justify-center gap-2">
+            <button type="button" onClick={() => { setFitWidth(false); setZoom(Math.max(50, zoom - 10)); }} className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#dedfd3] bg-white text-[#405148] transition hover:border-[#24543d] hover:text-[#24543d]" aria-label="Perkecil">
+              <Minus size={15} aria-hidden="true" />
+            </button>
+            <button type="button" onClick={() => setFitWidth(!fitWidth)} className="h-9 min-w-16 rounded-lg border border-[#dedfd3] bg-white px-3 text-xs font-black text-[#405148] transition hover:border-[#24543d]">
+              {fitWidth ? 'Fit' : `${zoom}%`}
+            </button>
+            <button type="button" onClick={() => { setFitWidth(false); setZoom(Math.min(300, zoom + 10)); }} className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#dedfd3] bg-white text-[#405148] transition hover:border-[#24543d] hover:text-[#24543d]" aria-label="Perbesar">
+              <Plus size={15} aria-hidden="true" />
+            </button>
+            <button type="button" onClick={() => { setFitWidth(false); setZoom(100); }} className="flex h-9 items-center gap-1.5 rounded-lg border border-[#dedfd3] bg-white px-3 text-xs font-bold text-[#687168] transition hover:border-[#24543d] hover:text-[#24543d]" aria-label="Atur ulang ukuran">
+              <RotateCcw size={13} aria-hidden="true" />
+              Reset
+            </button>
           </div>
         </section>
       )}
 
       <main className="min-h-0 flex-1">
-        <div className="pdf-viewer-container relative h-full min-h-0 overflow-auto bg-slate-200">
+        <div className="pdf-viewer-container relative h-full min-h-0 overflow-auto bg-[#dfe4df]">
           {showPointsModal && <PointsModal earnedPoints={earnedPoints} readingProgress={readingProgress} pagesRead={pagesRead} totalPages={pdfTotalPages || ebook.pages || 10} />}
           {pdfUrl ? (
             <PdfCanvasViewer
@@ -402,13 +475,19 @@ function PdfCanvasViewer({ src, title, isMobile, zoom, fitWidth, initialPage, on
 
   return (
     <div ref={wrapperRef} className="flex min-h-full flex-col bg-slate-200 text-slate-900">
-    <div className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur">
-      <button onClick={() => setPageNumber((prev) => Math.max(1, prev - 1))} disabled={pageNumber <= 1 || loading || rendering} className="rounded-xl bg-slate-100 px-3 py-2 text-xs font-black text-slate-700 disabled:opacity-40">Sebelumnya</button>
+    <div className="sticky top-0 z-20 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-2 border-b border-[#dedfd3] bg-[#fbfaf6]/95 px-3 py-2 shadow-sm backdrop-blur-xl">
+      <button onClick={() => setPageNumber((prev) => Math.max(1, prev - 1))} disabled={pageNumber <= 1 || loading || rendering} className="flex h-9 items-center gap-1.5 rounded-lg border border-[#dedfd3] bg-white px-2.5 text-xs font-black text-[#405148] disabled:opacity-40 sm:px-3" aria-label="Halaman sebelumnya">
+        <ChevronLeft size={15} aria-hidden="true" />
+        <span className="hidden sm:inline">Sebelumnya</span>
+      </button>
         <div className="min-w-0 text-center">
           <p className="truncate text-xs font-black">{title}</p>
         <p className="text-[11px] font-semibold text-slate-500">Halaman {pageNumber}/{totalPages || '-'}</p>
         </div>
-        <button onClick={() => setPageNumber((prev) => Math.min(totalPages || prev, prev + 1))} disabled={!totalPages || pageNumber >= totalPages || loading || rendering} className="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white disabled:opacity-40">Lanjut</button>
+        <button onClick={() => setPageNumber((prev) => Math.min(totalPages || prev, prev + 1))} disabled={!totalPages || pageNumber >= totalPages || loading || rendering} className="flex h-9 items-center gap-1.5 rounded-lg bg-[#24543d] px-2.5 text-xs font-black text-white disabled:opacity-40 sm:px-3" aria-label="Halaman berikutnya">
+          <span className="hidden sm:inline">Lanjut</span>
+          <ChevronRight size={15} aria-hidden="true" />
+        </button>
       </div>
 
     <div className={`flex flex-1 items-start justify-center overflow-auto ${isMobile ? 'p-3' : 'px-6 py-5'}`}>
