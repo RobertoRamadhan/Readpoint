@@ -10,9 +10,8 @@ import { Suspense, useEffect, useMemo, useState, type ChangeEvent, type FormEven
 import AdminLaporanTab from './laporan/page';
 import {
   Activity,
+  ArrowRight,
   BookOpen,
-  CheckCircle2,
-  ClipboardList,
   Gift,
   FileText,
   GraduationCap,
@@ -246,7 +245,7 @@ function AdminDashboardContent() {
 
       <main className={styles.content}>
         {error && <div className={styles.alert}>{error}</div>}
-        {activeTab === 'beranda' && <Overview stats={stats} topStudents={topStudents} loading={dataLoading} />}
+        {activeTab === 'beranda' && <Overview stats={stats} topStudents={topStudents} loading={dataLoading} name={user?.name || 'Admin'} onNavigate={(tab) => router.push(`/dashboard/admin?tab=${tab}`)} />}
         {activeTab === 'ebooks' && <EbooksTab />}
         {activeTab === 'rewards' && <RewardsTab />}
         {activeTab === 'users' && <UsersTab />}
@@ -261,7 +260,7 @@ function AdminDashboardContent() {
   );
 }
 
-function Overview({ stats, topStudents, loading }: { stats: AdminStats; topStudents: TopStudent[]; loading: boolean }) {
+function Overview({ stats, topStudents, loading, name, onNavigate }: { stats: AdminStats; topStudents: TopStudent[]; loading: boolean; name: string; onNavigate: (tab: 'ebooks' | 'rewards' | 'users' | 'laporan') => void }) {
   if (loading) return <LoadingScreen />;
 
   const totalSiswa = n(stats.total_siswa);
@@ -272,9 +271,6 @@ function Overview({ stats, topStudents, loading }: { stats: AdminStats; topStude
   const todayBooks = n(stats.buku_dibaca_hari_ini);
   const todayQuiz = n(stats.kuis_dikerjakan_hari_ini);
   const todayReward = n(stats.reward_diklaim_hari_ini);
-  const todayTotal = todayActive + todayBooks + todayQuiz + todayReward;
-  const totalUsers = totalSiswa + totalGuru;
-
   const metrics = [
     { title: 'Total Siswa', value: totalSiswa, desc: 'Akun siswa yang terdaftar di sistem.', Icon: GraduationCap },
     { title: 'Total Guru', value: totalGuru, desc: 'Guru yang mengelola kelas dan validasi.', Icon: Users },
@@ -291,31 +287,19 @@ function Overview({ stats, topStudents, loading }: { stats: AdminStats; topStude
 
   return (
     <div className={styles.stack}>
-      <section className={styles.hero}>
+      <section className={styles.overviewIntro}>
         <div>
-          <div className={styles.badge}>Dashboard Admin</div>
-          <h1 className={styles.heroTitle}>Kontrol literasi sekolah dalam satu panel.</h1>
-          <p className={styles.heroText}>Pantau siswa, guru, e-book, reward, dan aktivitas harian READPOINT dengan tampilan yang rapi dan mudah dibaca.</p>
+          <p className={styles.overviewEyebrow}>Administrasi sekolah</p>
+          <h1 className={styles.overviewTitle}>Selamat datang, {name.split(' ')[0]}</h1>
+          <p className={styles.overviewText}>Ringkasan koleksi, akun, dan aktivitas literasi sekolah.</p>
         </div>
-        <div className={styles.heroPanel}>
-          <div className={styles.heroPanelTop}>
-            <div>
-              <p className={styles.kicker}>Aktivitas Hari Ini</p>
-              <p className={styles.bigNumber}>{fmt(todayTotal)}</p>
-            </div>
-            <div className={styles.accountPill}>
-              <p className={styles.accountPillLabel}>Total Akun</p>
-              <p className={styles.accountPillValue}>{fmt(totalUsers)}</p>
-            </div>
-          </div>
-          <div className={styles.heroMiniGrid}>
-            {today.map((item) => (
-              <div key={item.title} className={styles.heroMiniCard}>
-                <p className={styles.heroMiniLabel}>{item.title}</p>
-                <p className={styles.heroMiniValue}>{fmt(item.value)}</p>
-              </div>
-            ))}
-          </div>
+        <div className={styles.overviewActions}>
+          <button type="button" className={styles.overviewActionPrimary} onClick={() => onNavigate('ebooks')}>
+            Kelola koleksi <ArrowRight size={16} aria-hidden="true" />
+          </button>
+          <button type="button" className={styles.overviewActionSecondary} onClick={() => onNavigate('users')}>
+            Kelola akun
+          </button>
         </div>
       </section>
 
@@ -352,10 +336,17 @@ function Overview({ stats, topStudents, loading }: { stats: AdminStats; topStude
         </div>
       </section>
 
-      <section className={styles.priorityGrid}>
-        <Priority Icon={BookOpen} title="Koleksi Buku" desc="Pastikan cover, PDF, dan poin baca sudah lengkap sebelum dipublikasikan." />
-        <Priority Icon={Gift} title="Reward Sekolah" desc="Pantau stok hadiah agar penukaran siswa tetap lancar." />
-        <Priority Icon={ClipboardList} title="Data Pengguna" desc="Rapikan akun siswa, guru, dan admin sesuai kelas dan role." />
+      <section className={styles.overviewQuickLinks} aria-label="Pintasan administrasi">
+        <button type="button" className={styles.overviewQuickLink} onClick={() => onNavigate('rewards')}>
+          <Gift size={18} aria-hidden="true" />
+          <span><strong>Kelola reward</strong><small>Atur hadiah dan ketersediaan</small></span>
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>
+        <button type="button" className={styles.overviewQuickLink} onClick={() => onNavigate('laporan')}>
+          <Activity size={18} aria-hidden="true" />
+          <span><strong>Buka laporan</strong><small>Tinjau perkembangan sekolah</small></span>
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>
       </section>
     </div>
   );
@@ -387,10 +378,6 @@ function TodayCard({ title, value, desc, Icon }: { title: string; value: number;
 
 function PanelHeader({ eyebrow, title, Icon }: { eyebrow: string; title: string; Icon: LucideIcon }) {
   return <div className={styles.panelHeader}><div><p className={styles.panelEyebrow}>{eyebrow}</p><h2 className={styles.panelTitle}>{title}</h2></div><span className={styles.iconBox}><Icon size={22} /></span></div>;
-}
-
-function Priority({ Icon, title, desc }: { Icon: LucideIcon; title: string; desc: string }) {
-  return <article className={styles.priorityCard}><span className={styles.iconBox}><Icon size={21} /></span><h3>{title}</h3><p>{desc}</p></article>;
 }
 
 function SectionHeader({ eyebrow, title, desc, Icon }: { eyebrow: string; title: string; desc: string; Icon: LucideIcon }) {

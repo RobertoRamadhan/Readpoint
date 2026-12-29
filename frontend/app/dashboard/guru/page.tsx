@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
-import { Activity, CheckCircle2, ClipboardCheck, ClipboardList, GraduationCap, History, ListChecks, Loader2, Menu, PenLine, Plus, Search, Settings, Trophy, Users, X, type LucideIcon } from 'lucide-react';
+import { Activity, ArrowRight, ClipboardCheck, History, Loader2, Menu, PenLine, Plus, Search, Settings, Trophy, Users, X, type LucideIcon } from 'lucide-react';
 import styles from '../admin/admin-dashboard.module.css';
 
 type GuruTab = 'beranda' | 'validasi' | 'kuis' | 'siswa' | 'histori' | 'pengaturan';
@@ -122,7 +122,7 @@ function GuruDashboardContent() {
 
       <main className={styles.content}>
         {error && <div className={styles.alert}>{error}</div>}
-        {activeTab === 'beranda'    && <Overview stats={stats} loading={dataLoading} />}
+        {activeTab === 'beranda'    && <Overview stats={stats} loading={dataLoading} name={user?.name || 'Guru'} onNavigate={(tab) => router.push(`/dashboard/guru?tab=${tab}`)} />}
         {activeTab === 'validasi'  && <ValidasiTab />}
         {activeTab === 'kuis'      && <QuizTab />}
         {activeTab === 'siswa'     && <StudentListTab />}
@@ -133,7 +133,7 @@ function GuruDashboardContent() {
   );
 }
 
-function Overview({ stats, loading }: { stats: GuruStats; loading: boolean }) {
+function Overview({ stats, loading, name, onNavigate }: { stats: GuruStats; loading: boolean; name: string; onNavigate: (tab: 'validasi' | 'kuis' | 'siswa') => void }) {
   if (loading) return <LoadingScreen />;
 
   const totalSiswa = n(stats.total_siswa);
@@ -145,81 +145,52 @@ function Overview({ stats, loading }: { stats: GuruStats; loading: boolean }) {
   const metrics = [
     { title: 'Total Siswa',      value: totalSiswa, desc: 'Siswa dalam pemantauan kelas.',                           Icon: Users },
     { title: 'Kuis Dibuat',      value: totalKuis,  desc: 'Materi evaluasi yang sudah dibuat.',                      Icon: PenLine },
-    { title: 'Validasi Pending', value: pending,    desc: pending > 0 ? 'Perlu ditinjau hari ini.' : 'Semua aman.', Icon: ClipboardCheck },
     { title: 'Aktif Hari Ini',   value: aktif,      desc: `${rate}% dari total siswa.`,                             Icon: Activity },
-  ];
-
-  const flow = [
-    { title: 'Validasi Aktivitas', desc: 'Cek progres baca yang masuk dari siswa.',          Icon: CheckCircle2 },
-    { title: 'Buat Kuis',          desc: 'Tambahkan pertanyaan untuk e-book yang dipilih.',  Icon: ListChecks },
-    { title: 'Pantau Siswa',       desc: 'Lihat poin, progres, dan data kelas.',             Icon: GraduationCap },
   ];
 
   return (
     <div className={styles.stack}>
-      {/* ── Hero ───────────────────────────────────────────── */}
-      <section className={styles.hero}>
+      <section className={styles.overviewIntro}>
         <div>
-          <div className={styles.badge}>Dashboard Guru</div>
-          <h1 className={styles.heroTitle}>Pantau literasi kelas dengan lebih cepat.</h1>
-          <p className={styles.heroText}>
-            Validasi aktivitas membaca, kelola kuis, dan lihat keterlibatan siswa
-            dari satu ruang kerja yang rapi dan mudah dibaca.
-          </p>
+          <p className={styles.overviewEyebrow}>Ruang kerja guru</p>
+          <h1 className={styles.overviewTitle}>Selamat datang, {name.split(' ')[0]}</h1>
+          <p className={styles.overviewText}>Ringkasan aktivitas membaca dan pembelajaran kelas Anda.</p>
         </div>
-
-        <div className={styles.heroPanel}>
-          <div className={styles.heroPanelTop}>
-            <div>
-              <p className={styles.kicker}>Tingkat Aktif</p>
-              <p className={styles.bigNumber}>{rate}%</p>
-            </div>
-            <div className={styles.accountPill}>
-              <p className={styles.accountPillLabel}>Total Siswa</p>
-              <p className={styles.accountPillValue}>{fmt(totalSiswa)}</p>
-            </div>
-          </div>
-
-          <div className={styles.heroMiniGrid}>
-            <div className={styles.heroMiniCard}>
-              <p className={styles.heroMiniLabel}>Aktif Hari Ini</p>
-              <p className={styles.heroMiniValue}>{fmt(aktif)}</p>
-            </div>
-            <div className={styles.heroMiniCard}>
-              <p className={styles.heroMiniLabel}>Pending</p>
-              <p className={styles.heroMiniValue}>{fmt(pending)}</p>
-            </div>
-          </div>
+        <div className={styles.overviewActions}>
+          <button type="button" className={styles.overviewActionPrimary} onClick={() => onNavigate('validasi')}>
+            Tinjau bacaan{pending > 0 && <span className={styles.overviewActionCount}>{fmt(pending)}</span>}
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+          <button type="button" className={styles.overviewActionSecondary} onClick={() => onNavigate('siswa')}>
+            Daftar siswa
+          </button>
         </div>
       </section>
 
-      {/* ── Metric cards ───────────────────────────────────── */}
-      <section className={styles.metricGrid}>
+      <section className={`${styles.metricGrid} ${styles.overviewMetricGrid}`} aria-label="Ringkasan kelas">
         {metrics.map((m) => <Metric key={m.title} {...m} />)}
       </section>
 
-      {/* ── Two-column panel ───────────────────────────────── */}
-      <section className={styles.twoColumn}>
-        <div className={styles.panel}>
-          <PanelHeader eyebrow="Alur Kerja" title="Fokus hari ini" Icon={ClipboardList} />
-          <div className={styles.todayGrid}>
-            {flow.map((item) => <Priority key={item.title} title={item.title} desc={item.desc} Icon={item.Icon} />)}
+      <section className={styles.overviewPanels}>
+        <div className={`${styles.panel} ${styles.overviewAttention}`}>
+          <div>
+            <p className={styles.panelEyebrow}>Perlu ditinjau</p>
+            <h2 className={styles.panelTitle}>Validasi bacaan</h2>
           </div>
+          <div className={styles.attentionCount}>{fmt(pending)}</div>
+          <p className={styles.overviewText}>{pending > 0 ? 'Aktivitas membaca siswa menunggu pemeriksaan Anda.' : 'Tidak ada aktivitas yang menunggu validasi.'}</p>
         </div>
 
-        <div className={styles.panel}>
-          <PanelHeader eyebrow="Prioritas" title="Validasi" Icon={ClipboardCheck} />
-          {pending > 0 ? (
-            <div className={styles.leaderItem}>
-              <span className={styles.rank}>{pending}</span>
-              <div className="min-w-0">
-                <p className={styles.leaderName}>Aktivitas menunggu validasi</p>
-                <p className={styles.leaderEmail}>Buka menu Validasi Pembacaan untuk meninjau.</p>
-              </div>
-            </div>
-          ) : (
-            <Empty text="Semua aktivitas sudah divalidasi." />
-          )}
+        <div className={`${styles.panel} ${styles.overviewParticipation}`}>
+          <div>
+            <p className={styles.panelEyebrow}>Keterlibatan hari ini</p>
+            <h2 className={styles.panelTitle}>Partisipasi siswa</h2>
+          </div>
+          <div className={styles.participationValue}><strong>{fmt(aktif)}</strong><span>dari {fmt(totalSiswa)} siswa aktif</span></div>
+          <div className={styles.participationTrack} role="progressbar" aria-label="Partisipasi siswa hari ini" aria-valuenow={rate} aria-valuemin={0} aria-valuemax={100}>
+            <span style={{ width: `${rate}%` }} />
+          </div>
+          <p className={styles.overviewText}>{rate}% siswa tercatat aktif hari ini.</p>
         </div>
       </section>
     </div>
@@ -246,16 +217,6 @@ function PanelHeader({ eyebrow, title, Icon }: { eyebrow: string; title: string;
       </div>
       <span className={styles.iconBox}><Icon size={20} /></span>
     </div>
-  );
-}
-
-function Priority({ Icon, title, desc }: { Icon: LucideIcon; title: string; desc: string }) {
-  return (
-    <article className={styles.priorityCard}>
-      <span className={styles.iconBox}><Icon size={20} /></span>
-      <h3>{title}</h3>
-      <p>{desc}</p>
-    </article>
   );
 }
 
