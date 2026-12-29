@@ -2108,3 +2108,84 @@
     border-radius: 10px;
   }
 }
+
+/* Shared sizing and responsive rhythm for teacher and admin workspaces. */
+.content {
+  padding-right: clamp(20px, 2.5vw, 36px);
+  padding-left: clamp(20px, 2.5vw, 36px);
+}
+
+.stack {
+  gap: 20px;
+}
+
+.hero {
+  min-height: 0;
+  padding: clamp(22px, 2.5vw, 34px);
+  border-radius: 16px;
+}
+
+.heroTitle {
+  font-size: clamp(28px, 2.4vw, 34px) !important;
+  line-height: 1.15 !important;
+}
+
+.heroText,
+.metricHelp,
+.todayCardDesc,
+.sectionDescription,
+.mutedText {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.metricCard,
+.panel,
+.priorityCard,
+.sectionHeader,
+.managementShell,
+.profileCard {
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(32, 42, 35, 0.05);
+}
+
+.primaryButton,
+.secondaryButton,
+.dangerButton,
+.editButton,
+.smallButton,
+.closeButton {
+  min-height: 44px;
+}
+
+.page input,
+.page select,
+.page textarea {
+  font-size: 16px;
+}
+
+@media (max-width: 767px) {
+  .content {
+    padding-right: 16px !important;
+    padding-left: 16px !important;
+  }
+
+  .heroTitle {
+    font-size: 28px !important;
+  }
+
+  .metricGrid {
+    gap: 10px;
+  }
+
+  .metricCard,
+  .panel,
+  .managementShell,
+  .profileCard {
+    padding: 16px;
+  }
+
+  .sectionTitle {
+    font-size: 22px !important;
+  }
+}

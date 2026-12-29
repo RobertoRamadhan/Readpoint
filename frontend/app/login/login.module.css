@@ -496,7 +496,7 @@
 
   .storyDescription {
     max-width: 380px;
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .readingPath {
@@ -555,7 +555,7 @@
 
   .storyDescription {
     max-width: 290px;
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .pathIcon {
@@ -565,7 +565,18 @@
 
   .pathSteps {
     gap: 5px;
-    font-size: 9px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 800px) {
+  .field input,
+  .field .authInput {
+    font-size: 16px;
+  }
+
+  .field label {
+    font-size: 13px;
   }
 
   .formPanel {

@@ -623,11 +623,11 @@
   .hero h1 {
     max-width: 560px;
     margin: 20px 0 17px;
-    font-size: clamp(48px, 12vw, 67px);
+    font-size: clamp(40px, 10.5vw, 58px);
   }
 
   .heroDescription {
-    font-size: 13px;
+    font-size: 15px;
   }
 
   .heroActions {
@@ -638,6 +638,10 @@
 
   .platformNote {
     margin-top: 34px;
+  }
+
+  .platformNote > span {
+    font-size: 10px;
   }
 
   .heroVisual {

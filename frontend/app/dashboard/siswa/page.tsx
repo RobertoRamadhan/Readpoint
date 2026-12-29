@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  BookOpen, CheckCircle2, Clock3, Gift, HelpCircle, History,
+  BookOpen, CheckCircle2, Clock3, Gift, HelpCircle, History, Library,
   Home, LogOut, Search, User, type LucideIcon,
 } from 'lucide-react';
+import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { normalizeFileUrl } from '@/lib/file-url';
@@ -295,6 +296,8 @@ function PageHeader({ userName, subtitle, searchQuery, onSearch }: {
         <div className={s.searchBar}>
           <Search size={16} color="#94a3b8" />
           <input
+            type="search"
+            aria-label="Cari buku, penulis, atau kategori"
             value={searchQuery}
             onChange={(e) => onSearch(e.target.value)}
             placeholder="Cari buku, penulis, atau kategori..."
@@ -843,15 +846,25 @@ function HistoryScreen({ data, loading }: { data: HistoryData | null; loading: b
 /* ── Mobile Tab Bar ─────────────────────────────────────────── */
 function MobileTabBar({ activeTab, onChangeTab }: { activeTab: TabType; onChangeTab: (t: TabType) => void }) {
   return (
-    <nav className={s.mobileBar}>
+    <nav className={s.mobileBar} aria-label="Navigasi siswa">
+      <Link href="/dashboard/siswa" className={s.mobileBarBrand}>
+        <span className={s.mobileBarBrandIcon}>
+          <Library size={19} aria-hidden="true" />
+        </span>
+        <span>
+          <strong>READPOINT</strong>
+          <small>Ruang belajar siswa</small>
+        </span>
+      </Link>
       <div className={s.mobileBarGrid}>
         {tabs.map(({ key, label, Icon }) => (
           <button
             key={key}
             className={`${s.mobileBarBtn} ${activeTab === key ? s.mobileBarBtnActive : ''}`}
             onClick={() => onChangeTab(key)}
+            aria-current={activeTab === key ? 'page' : undefined}
           >
-            <Icon size={17} />
+            <Icon size={18} aria-hidden="true" />
             <span>{label}</span>
           </button>
         ))}

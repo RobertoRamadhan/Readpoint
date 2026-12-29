@@ -23,9 +23,9 @@ export default function DashboardLayout({
 
   if (user?.role === 'siswa') {
     return (
-      <main className="min-h-screen w-full max-w-[100vw] overflow-x-hidden bg-slate-50 text-slate-900">
+      <div className="min-h-screen w-full max-w-[100vw] overflow-x-hidden bg-slate-50 text-slate-900">
         {children}
-      </main>
+      </div>
     );
   }
 
@@ -74,9 +74,9 @@ export default function DashboardLayout({
         </div>
       </header>
 
-      <main className="readpoint-dashboard-main w-full max-w-[100vw] overflow-x-hidden bg-slate-50 pt-16">
+      <div className="readpoint-dashboard-main w-full max-w-[100vw] overflow-x-hidden bg-slate-50 pt-16">
         {children}
-      </main>
+      </div>
 
       <footer className="readpoint-dashboard-footer w-full border-t border-slate-200 bg-white">
         <div className="w-full px-3 py-4 text-center sm:px-4 sm:py-5 lg:px-6">
