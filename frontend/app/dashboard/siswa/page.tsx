@@ -3,10 +3,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  BookOpen, CheckCircle2, Clock3, Gift, HelpCircle, History, Library,
+  BookOpen, CheckCircle2, Clock3, Gift, HelpCircle, History,
   Home, LogOut, Search, User, type LucideIcon,
 } from 'lucide-react';
-import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { normalizeFileUrl } from '@/lib/file-url';
@@ -204,7 +203,12 @@ export default function SiswaDashboard() {
   }, [ebooks, searchQuery]);
 
   const totalPoints     = stats?.total_points ?? 0;
-  const ongoing = activities.find((activity) => activity.status === 'ongoing') ?? null;
+  const pendingValidationBookIds = new Set(activities
+    .filter((activity) => activity.status === 'pending_validation')
+    .map((activity) => activity.ebook_id));
+  const ongoing = activities.find((activity) =>
+    activity.status === 'ongoing' && !pendingValidationBookIds.has(activity.ebook_id),
+  ) ?? null;
   const latestActivityStatusByBook = new Map<number, string>();
   activities.forEach((activity) => {
     if (!latestActivityStatusByBook.has(activity.ebook_id)) {
@@ -213,12 +217,14 @@ export default function SiswaDashboard() {
   });
   const latestSavedProgress = readingProgress.find((progress) =>
     progress.current_page < progress.total_pages
-      && !['pending_validation', 'completed'].includes(latestActivityStatusByBook.get(progress.ebook_id) ?? '')
+      && !pendingValidationBookIds.has(progress.ebook_id)
+      && latestActivityStatusByBook.get(progress.ebook_id) !== 'completed'
       && ebooks.some((book) => book.id === progress.ebook_id),
   ) ?? null;
+  const availableBooks = ebooks.filter((book) => !pendingValidationBookIds.has(book.id));
   const continueBook = (ongoing && ebooks.find((book) => book.id === ongoing.ebook_id))
     ?? (latestSavedProgress && ebooks.find((book) => book.id === latestSavedProgress.ebook_id))
-    ?? ebooks[0]
+    ?? availableBooks[0]
     ?? null;
   const continueProgress = continueBook
     ? Math.min(100, latestSavedProgress?.ebook_id === continueBook.id
@@ -228,6 +234,11 @@ export default function SiswaDashboard() {
 
   const handleLogout = async () => { await logout(); router.push('/login'); };
   const openBook = (id: number) => {
+    if (pendingValidationBookIds.has(id)) {
+      setError('Buku ini sedang menunggu validasi guru. Kamu bisa membacanya lagi setelah validasi selesai.');
+      return;
+    }
+    setError(null);
     dashboardCache = null;
     router.push(`/dashboard/siswa/read/${id}`);
   };
@@ -258,12 +269,12 @@ export default function SiswaDashboard() {
                 <OverviewScreen
                   continueBook={continueBook} continueProgress={continueProgress}
                   books={filteredBooks} rewards={rewards.slice(0, 4)}
-                  totalPoints={totalPoints} activities={activities}
+                  totalPoints={totalPoints} activities={activities} pendingBookIds={pendingValidationBookIds}
                   onRead={openBook}
                   onRedeem={redeemReward} setActiveTab={setActiveTab}
                 />
               )}
-              {activeTab === 'ebooks'  && <BooksScreen  books={filteredBooks} onRead={openBook} />}
+              {activeTab === 'ebooks'  && <BooksScreen books={filteredBooks} pendingBookIds={pendingValidationBookIds} onRead={openBook} />}
               {activeTab === 'quizzes' && <QuizzesScreen quizzes={quizzes}    onStart={(id) => router.push(`/dashboard/siswa/quiz/${id}`)} />}
               {activeTab === 'rewards' && <RewardsScreen rewards={rewards} totalPoints={totalPoints} onRedeem={redeemReward} activities={activities} />}
               {activeTab === 'history' && <HistoryScreen data={historyData} loading={historyLoading} />}
@@ -339,23 +350,24 @@ function StatsGrid({ stats, totalPoints }: { stats: SiswaStats | null; totalPoin
 }
 
 /* ── Overview Screen ────────────────────────────────────────── */
-function OverviewScreen({ continueBook, continueProgress, books, rewards, totalPoints, activities, onRead, onRedeem, setActiveTab }: {
+function OverviewScreen({ continueBook, continueProgress, books, rewards, totalPoints, activities, pendingBookIds, onRead, onRedeem, setActiveTab }: {
   continueBook: Ebook | null; continueProgress: number; books: Ebook[];
   rewards: Reward[]; totalPoints: number; activities: ReadingActivityItem[];
+  pendingBookIds: Set<number>;
   onRead: (id: number) => void; onRedeem: (id: number) => void;
   setActiveTab: (t: TabType) => void;
 }) {
   return (
     <div className={s.overviewGrid}>
       <div>
-        <ContinueCard book={continueBook} progress={continueProgress} onRead={onRead} />
+        <ContinueCard book={continueBook} progress={continueProgress} waitingForValidation={!continueBook && pendingBookIds.size > 0} onRead={onRead} />
         <div style={{ marginTop: 16 }}>
           <Panel title="Buku Terbaru" subtitle="Koleksi yang bisa langsung kamu baca" action="Lihat semua →" onAction={() => setActiveTab('ebooks')}>
             {books.length > 0 ? (
               <div className={s.shelf}>
                 {books.slice(0, 8).map((book) => (
                   <div key={book.id} className={s.bookCardShelf}>
-                    <BookCard book={book} onClick={() => onRead(book.id)} />
+                  <BookCard book={book} pendingValidation={pendingBookIds.has(book.id)} onClick={() => onRead(book.id)} />
                   </div>
                 ))}
               </div>
@@ -386,9 +398,12 @@ function OverviewScreen({ continueBook, continueProgress, books, rewards, totalP
 }
 
 /* ── Continue Card ──────────────────────────────────────────── */
-function ContinueCard({ book, progress, onRead }: { book: Ebook | null; progress: number; onRead: (id: number) => void }) {
+function ContinueCard({ book, progress, waitingForValidation, onRead }: { book: Ebook | null; progress: number; waitingForValidation: boolean; onRead: (id: number) => void }) {
   if (!book) return (
-    <Panel><EmptyState title="Belum ada buku" /></Panel>
+    <Panel>
+      <EmptyState title={waitingForValidation ? 'Bacaan sedang menunggu validasi' : 'Belum ada buku'} />
+      {waitingForValidation && <p className={s.panelSubtitle} style={{ textAlign: 'center', marginTop: -4 }}>Kamu bisa membaca buku yang sama lagi setelah guru menyelesaikan validasi.</p>}
+    </Panel>
   );
   const cover = normalizeCover(book);
   return (
@@ -446,13 +461,13 @@ function Panel({ title, subtitle, action, onAction, compact = false, children }:
 }
 
 /* ── Books Screen ───────────────────────────────────────────── */
-function BooksScreen({ books, onRead }: { books: Ebook[]; onRead: (id: number) => void }) {
+function BooksScreen({ books, pendingBookIds, onRead }: { books: Ebook[]; pendingBookIds: Set<number>; onRead: (id: number) => void }) {
   return (
     <Panel title="Semua E-Book" subtitle="Pilih buku dan mulai membaca">
-      <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">Maksimal 3 buku dapat dibaca secara bersamaan. Selesaikan bacaan untuk membuka slot buku berikutnya.</p>
+      <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">Maksimal 3 buku dapat dibaca bersamaan. Buku yang menunggu validasi guru baru dapat dibaca kembali setelah ditinjau.</p>
       {books.length > 0 ? (
         <div className={s.booksGrid}>
-          {books.map((book) => <BookCard key={book.id} book={book} onClick={() => onRead(book.id)} />)}
+          {books.map((book) => <BookCard key={book.id} book={book} pendingValidation={pendingBookIds.has(book.id)} onClick={() => onRead(book.id)} />)}
         </div>
       ) : <EmptyState title="Buku tidak ditemukan" />}
     </Panel>
@@ -460,11 +475,16 @@ function BooksScreen({ books, onRead }: { books: Ebook[]; onRead: (id: number) =
 }
 
 /* ── Book Card ──────────────────────────────────────────────── */
-function BookCard({ book, onClick }: { book: Ebook; onClick: () => void }) {
+function BookCard({ book, onClick, pendingValidation = false }: { book: Ebook; onClick: () => void; pendingValidation?: boolean }) {
   const cover = normalizeCover(book);
   return (
     <article className={s.bookCard}>
-      <button onClick={onClick} style={{ display: 'block', width: '100%', textAlign: 'left', border: 0, background: 'transparent', padding: 0, cursor: 'pointer' }}>
+      <button
+        onClick={onClick}
+        disabled={pendingValidation}
+        aria-label={pendingValidation ? `${book.title}, sedang menunggu validasi` : `Baca ${book.title}`}
+        style={{ display: 'block', width: '100%', textAlign: 'left', border: 0, background: 'transparent', padding: 0, cursor: pendingValidation ? 'not-allowed' : 'pointer' }}
+      >
         <div className={s.bookCover}>
           <SafeImage src={cover} alt={book.title} style={{ aspectRatio: '3/4', width: '100%', objectFit: 'cover' }} fallback={<BookPlaceholder />} />
         </div>
@@ -472,7 +492,9 @@ function BookCard({ book, onClick }: { book: Ebook; onClick: () => void }) {
         <p className={s.bookAuthor}>{book.author || 'Penulis tidak tersedia'}</p>
         <div className={s.bookTags}>
           <span className={`${s.bookTag} ${s.bookTagGray}`}>{book.pages || 0} hal</span>
-          <span className={`${s.bookTag} ${s.bookTagGreen}`}>+{book.poin_per_halaman || 0}/hal</span>
+          <span className={`${s.bookTag} ${pendingValidation ? s.bookTagAmber : s.bookTagGreen}`}>
+            {pendingValidation ? 'Menunggu Validasi' : `+${book.poin_per_halaman || 0}/hal`}
+          </span>
         </div>
       </button>
     </article>
@@ -847,15 +869,6 @@ function HistoryScreen({ data, loading }: { data: HistoryData | null; loading: b
 function MobileTabBar({ activeTab, onChangeTab }: { activeTab: TabType; onChangeTab: (t: TabType) => void }) {
   return (
     <nav className={s.mobileBar} aria-label="Navigasi siswa">
-      <Link href="/dashboard/siswa" className={s.mobileBarBrand}>
-        <span className={s.mobileBarBrandIcon}>
-          <Library size={19} aria-hidden="true" />
-        </span>
-        <span>
-          <strong>READPOINT</strong>
-          <small>Ruang belajar siswa</small>
-        </span>
-      </Link>
       <div className={s.mobileBarGrid}>
         {tabs.map(({ key, label, Icon }) => (
           <button

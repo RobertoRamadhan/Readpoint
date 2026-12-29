@@ -115,7 +115,7 @@ export default function ReadEbookPage({ params }: { params: Promise<{ ebookId: s
       setReadingActivityId(data?.id || null);
     } catch (activityError) {
       const message = activityError instanceof Error ? activityError.message : 'Sesi membaca tidak dapat disimpan.';
-      if (message.includes('Batas 3 buku')) {
+      if (message.includes('Batas 3 buku') || message.includes('menunggu validasi')) {
         setError(message);
       } else {
         console.error('Failed to start reading activity:', activityError);
@@ -234,11 +234,16 @@ export default function ReadEbookPage({ params }: { params: Promise<{ ebookId: s
   if (loading || loadingEbook) return <LoadingScreen text={loading ? 'Memeriksa sesi...' : 'Memuat buku...'} />;
 
   if (error || !ebook) {
+    const errorTitle = error?.includes('menunggu validasi')
+      ? 'Buku sedang menunggu validasi'
+      : error
+        ? 'Buku belum dapat dibuka'
+        : 'E-book Tidak Ditemukan';
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
         <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
           <div className="mb-4 text-5xl">📚</div>
-          <h2 className="mb-2 text-xl font-black text-slate-900">E-book Tidak Ditemukan</h2>
+          <h2 className="mb-2 text-xl font-black text-slate-900">{errorTitle}</h2>
           <p className="mb-6 text-sm text-slate-600">{error || 'E-book tidak tersedia.'}</p>
           <button onClick={() => router.push('/dashboard/siswa')} className="w-full rounded-xl bg-emerald-600 py-3 font-bold text-white hover:bg-emerald-700">← Kembali ke Dashboard</button>
         </div>

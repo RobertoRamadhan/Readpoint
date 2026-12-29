@@ -1880,11 +1880,7 @@
   }
 }
 
-/* Keep the student workspace aligned with the teacher/admin dashboard shell. */
-.mobileBarBrand {
-  display: none;
-}
-
+/* Keep student navigation on a bottom bar at every viewport size. */
 .mobileBarBtn {
   min-width: 0;
   min-height: 48px;
@@ -1909,17 +1905,17 @@
   line-height: 1.5;
 }
 
+.bookTagAmber {
+  background: #fff7e6;
+  color: #a45b08;
+}
+
 .searchBar input {
   min-width: 0;
   font-size: 16px;
 }
 
 @media (min-width: 768px) {
-  .main {
-    margin-left: 272px;
-    padding-bottom: 32px;
-  }
-
   .header {
     padding-right: clamp(24px, 4vw, 48px);
     padding-left: clamp(24px, 4vw, 48px);
@@ -1934,95 +1930,6 @@
     padding-right: clamp(24px, 4vw, 48px);
     padding-left: clamp(24px, 4vw, 48px);
     gap: 22px;
-  }
-
-  .mobileBar {
-    top: 0;
-    right: auto;
-    bottom: 0;
-    left: 0;
-    display: flex;
-    width: 272px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 28px;
-    padding: 26px 16px;
-    border: 0;
-    border-right: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 0;
-    background: #173c2c;
-    box-shadow: none;
-    transform: none;
-  }
-
-  .mobileBarBrand {
-    display: flex;
-    min-height: 64px;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 10px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 12px;
-    color: #fbfaf6;
-    text-decoration: none;
-  }
-
-  .mobileBarBrandIcon {
-    display: grid;
-    width: 40px;
-    height: 40px;
-    flex: 0 0 auto;
-    place-items: center;
-    border-radius: 10px;
-    background: #24543d;
-    color: #fff;
-  }
-
-  .mobileBarBrand strong,
-  .mobileBarBrand small {
-    display: block;
-  }
-
-  .mobileBarBrand strong {
-    font-size: 14px;
-    letter-spacing: 0.08em;
-  }
-
-  .mobileBarBrand small {
-    margin-top: 4px;
-    color: #c9ded8;
-    font-size: 12px;
-  }
-
-  .mobileBarGrid {
-    display: flex;
-    width: 100%;
-    max-width: none;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .mobileBarBtn,
-  .mobileBarBtnActive {
-    justify-content: flex-start;
-    min-height: 48px;
-    gap: 12px;
-    border-radius: 10px;
-    padding: 0 12px;
-    color: #d7e5dc;
-    font-size: 14px;
-    text-align: left;
-  }
-
-  .mobileBarBtn:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
-  }
-
-  .mobileBarBtnActive {
-    background: #fbfaf6 !important;
-    color: #173c2c !important;
-    box-shadow: none;
   }
 }
 

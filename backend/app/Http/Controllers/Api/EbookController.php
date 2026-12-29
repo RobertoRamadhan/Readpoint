@@ -48,6 +48,13 @@ class EbookController extends Controller
     {
         $ebook = Ebook::where('is_active', true)->findOrFail($id);
         if ($request->user()?->role === 'siswa') {
+            if (ReadingActivity::hasPendingValidationFor($request->user()->id, $ebook->id)) {
+                return response()->json([
+                    'message' => ReadingActivity::PENDING_VALIDATION_MESSAGE,
+                    'status' => 'pending_validation',
+                ], 409);
+            }
+
             $hasOngoingActivity = ReadingActivity::where('user_id', $request->user()->id)
                 ->where('ebook_id', $ebook->id)
                 ->where('status', 'ongoing')

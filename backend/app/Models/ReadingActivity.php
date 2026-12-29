@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class ReadingActivity extends Model
 {
     public const MAX_ACTIVE_BOOKS = 3;
+    public const PENDING_VALIDATION_MESSAGE = 'Buku ini sedang menunggu validasi guru. Kamu bisa membacanya lagi setelah validasi selesai.';
 
     protected $fillable = [
         'user_id',
@@ -25,6 +26,14 @@ class ReadingActivity extends Model
         'started_at' => 'datetime',
         'completed_at' => 'datetime',
     ];
+
+    public static function hasPendingValidationFor(int $userId, int $ebookId): bool
+    {
+        return static::where('user_id', $userId)
+            ->where('ebook_id', $ebookId)
+            ->where('status', 'pending_validation')
+            ->exists();
+    }
 
     public function user()
     {

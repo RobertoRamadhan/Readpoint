@@ -22,6 +22,13 @@ class ReadingActivityController extends Controller
             $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
             $ebook = Ebook::where('is_active', true)->findOrFail($validated['ebook_id']);
 
+            if (ReadingActivity::hasPendingValidationFor($user->id, $ebook->id)) {
+                abort(response()->json([
+                    'message' => ReadingActivity::PENDING_VALIDATION_MESSAGE,
+                    'status' => 'pending_validation',
+                ], 409));
+            }
+
             $existingActivity = ReadingActivity::where('user_id', $user->id)
                 ->where('ebook_id', $ebook->id)
                 ->where('status', 'ongoing')
@@ -109,19 +116,25 @@ class ReadingActivityController extends Controller
             'notes' => 'nullable|string|max:500',
         ]);
 
-        $activity = ReadingActivity::where('id', $activityId)
-            ->where('user_id', $request->user()->id)
-            ->firstOrFail();
+        $activity = DB::transaction(function () use ($request, $activityId, $validated) {
+            $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+            $activity = ReadingActivity::where('id', $activityId)
+                ->where('user_id', $user->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+            if ($activity->status !== 'ongoing') {
+                abort(response()->json(['message' => 'Sesi membaca ini sudah dikirim untuk validasi atau telah ditinjau.'], 409));
+            }
 
-        $ebook = $activity->ebook;
-        
-        // Set status pending validasi
-        $activity->update([
-            'final_page' => $validated['final_page'],
-            'notes' => $validated['notes'] ?? null,
-            'completed_at' => now(),
-            'status' => 'pending_validation',
-        ]);
+            $activity->update([
+                'final_page' => $validated['final_page'],
+                'notes' => $validated['notes'] ?? null,
+                'completed_at' => now(),
+                'status' => 'pending_validation',
+            ]);
+
+            return $activity->refresh();
+        });
 
         return response()->json([
             'message' => 'Reading activity submitted for validation',
